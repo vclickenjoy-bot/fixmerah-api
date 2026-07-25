@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Email API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 { color: #333; border-bottom: 3px solid #4CAF50; padding-bottom: 10px; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea { height: 100px; resize: vertical; }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover { background: #45a049; }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        .success { background: #d4edda; color: #155724; display: block !important; }
+        .error { background: #f8d7da; color: #721c24; display: block !important; }
+        .info { 
+            background: #e8f5e9; 
+            padding: 10px; 
+            border-radius: 5px; 
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📧 Kirim Email via API</h2>
+        
+        <form id="emailForm">
+            <div class="form-group">
+                <label>Email Pengirim (Gmail)</label>
+                <input type="email" id="sender_user" placeholder="emailkamu@gmail.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label>App Password</label>
+                <input type="password" id="sender_pass" placeholder="abcd efgh ijkl mnop" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Email Tujuan</label>
+                <input type="email" id="to_email" placeholder="tujuan@gmail.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" id="subject" placeholder="Judul Email" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Pesan</label>
+                <textarea id="body" placeholder="Isi pesan..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Number (Opsional)</label>
+                <input type="text" id="number" placeholder="081234567890">
+            </div>
+            
+            <div class="form-group">
+                <label>User ID (Opsional)</label>
+                <input type="text" id="user_id" placeholder="USER123">
+            </div>
+            
+            <div class="form-group">
+                <label>Username (Opsional)</label>
+                <input type="text" id="username" placeholder="John Doe">
+            </div>
+            
+            <button type="submit" id="sendBtn">📤 Kirim Email</button>
+        </form>
+        
+        <div id="result"></div>
+        <div class="info">
+            ⚡ API Endpoint: https://botfixred.vercel.app/api/send-email
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://botfixred.vercel.app/api/send-email';
+        const API_KEY = 'beckk001';
+
+        document.getElementById('emailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const sendBtn = document.getElementById('sendBtn');
+            const resultDiv = document.getElementById('result');
+            
+            // Disable button
+            sendBtn.disabled = true;
+            sendBtn.textContent = '⏳ Mengirim...';
+            resultDiv.className = '';
+            resultDiv.style.display = 'none';
+            
+            try {
+                // Ambil data form
+                const formData = {
+                    to_email: document.getElementById('to_email').value,
+                    subject: document.getElementById('subject').value,
+                    body: document.getElementById('body').value,
+                    number: document.getElementById('number').value || undefined,
+                    user_id: document.getElementById('user_id').value || undefined,
+                    username: document.getElementById('username').value || undefined,
+                    sender_user: document.getElementById('sender_user').value,
+                    sender_pass: document.getElementById('sender_pass').value
+                };
+                
+                // Kirim ke API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-API-Key': API_KEY
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                // Tampilkan hasil
+                resultDiv.style.display = 'block';
+                
+                if (response.ok && result.success) {
+                    resultDiv.className = 'success';
+                    resultDiv.innerHTML = `
+                        ✅ Email berhasil dikirim!<br>
+                        <strong>Message ID:</strong> ${result.messageId}<br>
+                        <strong>Ke:</strong> ${result.data.to}<br>
+                        <strong>Dari:</strong> ${result.data.from}<br>
+                        <small>🕐 ${new Date(result.timestamp).toLocaleString('id-ID')}</small>
+                    `;
+                } else {
+                    resultDiv.className = 'error';
+                    resultDiv.innerHTML = `
+                        ❌ Gagal mengirim email!<br>
+                        <strong>Error:</strong> ${result.error || 'Unknown error'}
+                        ${result.solution ? `<br><strong>Solusi:</strong> ${result.solution}` : ''}
+                    `;
+                }
+                
+            } catch (error) {
+                resultDiv.style.display = 'block';
+                resultDiv.className = 'error';
+                resultDiv.innerHTML = `
+                    ❌ Error koneksi!<br>
+                    <strong>Error:</strong> ${error.message}
+                `;
+            } finally {
+                // Enable button
+                sendBtn.disabled = false;
+                sendBtn.textContent = '📤 Kirim Email';
+            }
+        });
+    </script>
+</body>
+</html>

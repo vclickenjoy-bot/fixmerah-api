@@ -1,0 +1,18 @@
+{
+  "name": "vercel-email-api",
+  "version": "1.0.0",
+  "description": "Email sender API with dynamic Gmail credentials",
+  "main": "api/send-email.js",
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy": "vercel --prod",
+    "test": "node client.js"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.7",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "vercel": "^33.5.2"
+  }
+}
